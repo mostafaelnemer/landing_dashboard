@@ -312,7 +312,10 @@ export default function OfferForm({ site, offer, offers = [], nextOrder, onClose
       if (f.selection.items.some(item => item.choose > 0 && !item.group)) return 'اختار مجموعة نكهات لكل مكوّن فيه اختيار'
       const shortage = f.selection.items.find(item => {
         if (item.choose < 1) return false
-        return f.flavors.filter(fl => fl.group === item.group && fl.is_active && fl.name.trim()).length < item.choose
+        const visible = f.flavors.filter(fl => fl.group === item.group && fl.is_active && fl.name.trim()).length
+        // choose = qty (> 1): the customer distributes all pieces over the flavors → 1 visible flavor is enough
+        if (Number(item.choose) > 1 && Number(item.choose) === Number(item.qty)) return visible < 1
+        return visible < item.choose
       })
       if (shortage) return `مكوّن «${shortage.label}» محتاج ${shortage.choose} نكهات ظاهرة على الأقل`
     }

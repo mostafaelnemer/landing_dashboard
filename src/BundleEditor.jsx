@@ -76,7 +76,9 @@ export default function BundleEditor({ selection, flavors = [], onChange, onGrou
             ? 'مكوّن ثابت — اسمه هو اللي هيظهر في الطلب من غير اختيار نكهة.'
             : singleFlavor
               ? `النكهة الوحيدة «${singleFlavor.name}» هتتحدد تلقائي للعميل.`
-              : `العميل هيختار ${item.choose} نكهة من نكهات المجموعة.`}
+              : item.choose > 1 && item.choose === item.qty
+                ? `العميل هيوزّع الـ ${item.qty} قطعة على النكهات زي ما يحب (ينفع يكرر نفس النكهة).`
+                : `العميل هيختار ${item.choose} نكهة من نكهات المجموعة.`}
         </small>
       </div>
     })}

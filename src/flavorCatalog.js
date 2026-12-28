@@ -1,7 +1,7 @@
 // Shared contract: retain hidden entries and stable IDs in offers.flavors.
 const catalog = {
-  cola: [['cola', 'كولا'], ['pineapple', 'أناناس'], ['lemon', 'ليمون نعناع'], ['orange', 'برتقال'], ['greenApple', 'تفاح أخضر'], ['mixBerries', 'توت مشكل']],
-  spread: [['kids', 'أطفال'], ['original', 'أوجينال'], ['protein', 'بروتين'], ['vegan', 'فيجن'], ['prestige', 'بريستيج'], ['coconut', 'جوز هند', false], ['peanut', 'زبدة فول سوداني', false], ['highProtein', 'زبدة فول سوداني عالي البروتين', false], ['chocolatePeanut', 'زبدة فول سوداني شيكولاتة', false]],
+  cola: [['cola', 'كولا'], ['pineapple', 'أناناس'], ['lemon', 'ليمون نعناع'], ['orange', 'برتقال', false], ['greenApple', 'تفاح أخضر'], ['mixBerries', 'توت مشكل']],
+  spread: [['original', 'أوريجينال'], ['kids', 'أطفال'], ['protein', 'بروتين'], ['vegan', 'فيجن'], ['prestige', 'برستيج (بندق أكثر)'], ['seyami', 'صيامي'], ['dark', 'دارك'], ['keto', 'كيتو'], ['peanut', 'سبريد فول سوداني'], ['coconut', 'جوز هند', false], ['highProtein', 'زبدة فول سوداني عالي البروتين', false], ['chocolatePeanut', 'زبدة فول سوداني شيكولاتة', false]],
   chocoBar: [['darkHazel', 'دارك بالبندق'], ['darkAlmond', 'دارك باللوز'], ['darkPlain', 'دارك سادة'], ['milkHazel', 'ميلك بالبندق'], ['milkAlmond', 'ميلك باللوز'], ['milkPlain', 'ميلك سادة']],
   icecream: ['فانيليا', 'شوكولاتة', 'فراولة', 'مانجو', 'بلوبيري', 'فسدق', 'بندق', 'كنتالوب'].map((name, i) => [`ice-${i}`, name]),
   ketobar: ['بندق', 'زبدة فول سوداني', 'دبل شوكولاتة', 'جوز هند', 'لوز'].map((name, i) => [`keto-${i}`, name]),
@@ -147,11 +147,15 @@ export function flavorData(raw, site, slug, local, selection, shared = false) {
   })
   const components = sel ? sel.items.map(item => {
     const itemOptions = item.choose > 0 ? options.filter(f => f.group === item.group) : []
+    // "distribute": the customer picks a flavor for EVERY piece (choose = qty, e.g. 30 cans
+    // spread over 6 flavors, or 2 spreads that can be the same flavor) — counts, repeats allowed.
+    const distribute = item.choose > 1 && item.choose === item.qty
     return {
       ...item,
+      distribute,
       flavorOptions: itemOptions,
       flavors: itemOptions.map(f => f.name),
-      available: item.choose === 0 || itemOptions.length >= item.choose,
+      available: item.choose === 0 || (distribute ? itemOptions.length > 0 : itemOptions.length >= item.choose),
     }
   }) : null
   const required = groups.filter(group => group !== 'default' || all.some(f => f.group === group))
