@@ -66,6 +66,14 @@ const siteStateFromRow = (row) => ({
   sort_order: Number(row.sort_order) || 0,
 })
 
+// «نوع العرض» per page: [value = flavor group, label]. Picking one seeds that group's flavors.
+const OFFER_TYPE_LABELS = { spread: 'برطمانات سبريد', chocoBar: 'شيكولاتة بار', pasta: 'مكرونة', chocoKeto: 'كيتو بار', halawaBar: 'حلاوة (سبريد)', jam: 'مربى' }
+const OFFER_TYPES = {
+  spread: ['spread', 'chocoBar', 'pasta'].map(v => [v, OFFER_TYPE_LABELS[v]]),
+  'choco-bar': ['chocoBar', 'chocoKeto', 'spread', 'pasta'].map(v => [v, OFFER_TYPE_LABELS[v]]),
+  'halawa-bar': [['halawaBar', 'حلاوة (سبريد)'], ['jam', 'مربى'], ['spread', 'سبريد']],
+}
+
 export default function OfferForm({ site, offer, offers = [], nextOrder, onClose, onSaved, initialSection = 'offer-details-heading' }) {
   const isEdit = Boolean(offer)
   const initialShared = Boolean(offer?.shared_id && offer.shared_id !== offer.id)
@@ -520,13 +528,15 @@ export default function OfferForm({ site, offer, offers = [], nextOrder, onClose
               <label className="field">
                 <span>نوع العرض</span>
                 <select value={spreadType || TYPED_SITES[site]} disabled={locked} onChange={e => changeSpreadType(e.target.value)}>
-                  <option value="spread">برطمانات سبريد</option>
-                  <option value="chocoBar">شيكولاتة بار</option>
-                  <option value="pasta">مكرونة</option>
-                  {(site === 'choco-bar' || spreadType === 'chocoKeto') && <option value="chocoKeto">كيتو بار</option>}
+                  {(() => {
+                    const types = OFFER_TYPES[site] || OFFER_TYPES.spread
+                    const current = spreadType || TYPED_SITES[site]
+                    const extra = current && current !== 'mixed' && !types.some(([v]) => v === current) ? [[current, OFFER_TYPE_LABELS[current] || current]] : []
+                    return [...types, ...extra].map(([value, label]) => <option key={value} value={value}>{label}</option>)
+                  })()}
                   {spreadType === 'mixed' && <option value="mixed">سبريد + شيكولاتة بار</option>}
                 </select>
-                <small className="muted">بيحدد نكهات العرض والوزن وطريقة العدّ في صفحة {siteName(site)}. اختار «شيكولاتة بار» أو «مكرونة»{site === 'choco-bar' ? ' أو «كيتو بار»' : ''} لأي عرض من النوع ده مهما كان الـ slug. الوزن بيتعدّل من كل نكهة.</small>
+                <small className="muted">بيحدد نكهات العرض والوزن وطريقة العدّ في صفحة {siteName(site)}. اختار النوع ({(OFFER_TYPES[site] || OFFER_TYPES.spread).map(([, label]) => `«${label}»`).join(' / ')}) لأي عرض مهما كان الـ slug. الوزن بيتعدّل من كل نكهة.</small>
               </label>
             )}
 

@@ -7,6 +7,7 @@ import { useOfferListMotion } from './useOfferListMotion'
 import { defaultOfferImage } from './offerImages'
 import PageContentEditor from './PageContentEditor'
 import ChangeHistory from './ChangeHistory'
+import AbandonedCarts from './AbandonedCarts'
 import { LANDING_URLS } from './landingUrls'
 
 const fmt = (n) => Number(n).toLocaleString('en-US')
@@ -167,9 +168,10 @@ export default function Dashboard({ session }) {
           <button className={`btn ${area === 'offers' ? 'primary' : 'ghost'}`} aria-pressed={area === 'offers'} onClick={() => { if (area !== 'offers' && canLeaveContent()) setArea('offers') }}>العروض والنكهات</button>
           <button className={`btn ${area === 'content' ? 'primary' : 'ghost'}`} aria-pressed={area === 'content'} disabled={acting} onClick={() => setArea('content')}>محتوى الصفحة</button>
           <button className={`btn ${area === 'history' ? 'primary' : 'ghost'}`} aria-pressed={area === 'history'} disabled={acting} onClick={() => { if (area !== 'history' && canLeaveContent()) setArea('history') }}>سجل التعديلات</button>
+          <button className={`btn ${area === 'abandoned' ? 'primary' : 'ghost'}`} aria-pressed={area === 'abandoned'} disabled={acting} onClick={() => { if (area !== 'abandoned' && canLeaveContent()) setArea('abandoned') }}>🛒 السلات المتروكة</button>
         </div>
 
-        {area === 'content' ? <PageContentEditor key={site} site={site} userId={session.user.id} notAdmin={notAdmin} onDirtyChange={setContentDirty} /> : area === 'history' ? <ChangeHistory key={site} site={site} notAdmin={notAdmin} onRestored={() => load({ background: true })} /> : <>
+        {area === 'content' ? <PageContentEditor key={site} site={site} userId={session.user.id} notAdmin={notAdmin} onDirtyChange={setContentDirty} /> : area === 'history' ? <ChangeHistory key={site} site={site} notAdmin={notAdmin} onRestored={() => load({ background: true })} /> : area === 'abandoned' ? <AbandonedCarts key={site} site={site} notAdmin={notAdmin} /> : <>
         <div className="section-head">
           <div>
             <h2>عروض {siteLabels[site] || current.label}</h2>

@@ -94,3 +94,17 @@ assert.deepEqual(flavorGroups('choco-bar', 'five-bars', null, []), ['chocoBar'])
 assert.equal(groupLabel('chocoKeto'), 'نكهات الكيتو بار');
 assert.equal(groupLabel('halawaBar'), 'نكهات الحلاوة سبريد');
 console.log('keto + halawa spread checks passed');
+
+// Halawa page: offer type = halawa (spread) / jam / spread, chosen by the saved groups.
+assert.deepEqual(flavorGroups('halawa-bar', 'four-bars', null, []), ['halawaBar']);
+assert.deepEqual(flavorGroups('halawa-bar', 'four-bars', null, defaultFlavorsForGroup('halawaBar')), ['halawaBar']);
+assert.deepEqual(flavorGroups('halawa-bar', 'jam-2', null, defaultFlavorsForGroup('jam')), ['jam']);
+assert.deepEqual(flavorData(defaultFlavorsForGroup('jam'), 'halawa-bar', 'jam-2').flavors, ['فراولة']);
+const halawaSpread = flavorData(defaultFlavorsForGroup('spread'), 'halawa-bar', 'spread-3');
+assert.deepEqual(halawaSpread.flavorGroups, ['spread']);
+assert.deepEqual(halawaSpread.flavors, ['أطفال', 'أوجينال', 'بروتين', 'فيجن', 'بريستيج']);
+assert.equal(flavorData(defaultFlavorsForGroup('halawaBar'), 'halawa-bar', 'four-bars').flavorOptions.length, 5);
+// Other pages unchanged
+assert.deepEqual(flavorGroups('spread', 'two-jars', null, []), ['spread']);
+assert.deepEqual(flavorGroups('choco-bar', 'five-bars', null, []), ['chocoBar']);
+console.log('halawa / jam / spread type checks passed');
